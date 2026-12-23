@@ -30,7 +30,7 @@
 
   <form id="setup" hidden>
     <p>One-time setup. <a id="make" target="_blank" rel="noopener">Make a GitHub token</a>: under Repository access pick only <b>loteria-card</b>, then paste it here.</p>
-    <p><small>You only do this once. After that you get a private link for your other devices.</small></p>
+    <p><small>You only do this once. For a private link that sets up your other devices, add <b>#settings</b> to this page's address afterwards.</small></p>
     <input name="username" value="loteria" autocomplete="username" aria-label="Name for your password manager" readonly>
     <input id="token" name="password" type="password" autocomplete="current-password" aria-label="GitHub token" placeholder="GitHub token" required style="margin-top:12px">
     <button>Save on this device</button>
@@ -46,9 +46,16 @@
 
   <section id="result" hidden>
     <img id="picture" alt="">
+    <form id="words">
+      <p><label for="name">Name</label></p>
+      <input id="name" maxlength="20" required autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+      <p style="margin-top:14px"><label for="phrase">Message on the back</label></p>
+      <textarea id="phrase" rows="2" maxlength="90" required></textarea>
+      <button id="reword" class="other" hidden>See the new text</button>
+    </form>
     <button id="add">Add to the lotería</button>
     <form id="change">
-      <p style="margin-top:18px"><label for="wish">Or change something</label></p>
+      <p style="margin-top:18px"><label for="wish">Or change the drawing</label></p>
       <input id="wish" maxlength="300" required placeholder="bigger eyes">
       <button class="other">Change it</button>
     </form>
@@ -64,7 +71,7 @@ const show = (...ids) => ["setup", "ask", "status", "result", "again", "link", "
 // A private link carries the token after the #, which browsers never send to the website. It stays in the
 // address so that a Home Screen icon made from it works too.
 if (location.hash.startsWith("#token=")) localStorage.token = decodeURIComponent(location.hash.slice(7));
-let issue = localStorage.issue, seen = 0, card = "";
+let issue = localStorage.issue, seen = 0, card = "", words = "";
 $("make").href = "https://github.com/settings/personal-access-tokens/new?name=loteria&description=Asks+for+new+loteria+cards&expires_in=366&issues=write";
 
 async function github(path, body) {
@@ -81,7 +88,13 @@ function start() {
   delete localStorage.issue;
   issue = null;
   $("idea").value = $("wish").value = "";
-  if (localStorage.token) show("ask", "link", "forget"); else show("setup");
+  if (localStorage.token) show("ask"); else show("setup");
+}
+
+// The name and message as typed, ready to send.
+function typed() {
+  const tidy = id => $(id).value.trim().replace(/\s+/g, " ");
+  return JSON.stringify({ name: tidy("name").toUpperCase(), phrase: tidy("phrase") });
 }
 
 function say(text) { $("status").textContent = text; }
@@ -107,6 +120,13 @@ function answer(answers) {
   if (drawn) {
     $("picture").src = "data:image/png;base64," + drawn.match(/<!--png (\S+)-->/)[1];
     $("picture").alt = card = drawn.split("\n")[0];
+    const draft = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(drawn.match(/<!--card (\S+)-->/)[1]), c => c.charCodeAt(0))));
+    if (!last.startsWith("FAILED") || !$("name").value) { // keep what was typed if it didn't fit
+      $("name").value = draft.name;
+      $("phrase").value = draft.phrase;
+    }
+    words = JSON.stringify({ name: draft.name, phrase: draft.phrase });
+    $("reword").hidden = typed() == words;
   }
   if (last.startsWith("ADDED")) {
     show("status", "again");
@@ -114,7 +134,7 @@ function answer(answers) {
     delete localStorage.issue;
   } else if (last.startsWith("FAILED")) {
     show("status", "again", ...(drawn ? ["result"] : []));
-    say("That didn't work. Try again, or word it differently.");
+    say(last.startsWith("FAILED: ") ? last.slice(8) : "That didn't work. Try again, or word it differently.");
   } else {
     show("status", "result", "again");
     say(card);
@@ -141,7 +161,16 @@ $("change").onsubmit = e => {
   $("wish").value = "";
   send(() => github("/" + issue + "/comments", { body: wish }), "Changing it. This takes a minute or two.");
 };
-$("add").onclick = () => send(() => github("/" + issue + "/comments", { body: "add" }), "Adding it. This takes about a minute.");
+$("words").oninput = () => { $("reword").hidden = typed() == words; };
+$("words").onsubmit = e => {
+  e.preventDefault();
+  if (typed() != words) send(() => github("/" + issue + "/comments", { body: "text " + typed() }), "Changing the text. This takes about half a minute.");
+};
+$("add").onclick = () => {
+  if (!$("words").reportValidity()) return;
+  const body = typed() == words ? "add" : "add " + typed(); // new text goes along without another step
+  send(() => github("/" + issue + "/comments", { body }), "Adding it. This takes about a minute.");
+};
 $("again").onclick = start;
 $("forget").onclick = () => { delete localStorage.token; history.replaceState(null, "", location.pathname); start(); };
 $("link").onclick = async () => {
@@ -150,6 +179,12 @@ $("link").onclick = async () => {
   catch { prompt("Copy this link. Keep it private, like a password.", link); }
 };
 
-if (issue && localStorage.token) wait("Looking for your card."); else start(); // picks up where it left off
+function open() {
+  if (location.hash == "#settings" && localStorage.token) show("again", "link", "forget");
+  else if (issue && localStorage.token) wait("Looking for your card."); // picks up where it left off
+  else start();
+}
+onhashchange = open;
+open();
 </script>
 </html>
