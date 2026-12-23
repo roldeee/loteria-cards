@@ -30,8 +30,10 @@
 
   <form id="setup" hidden>
     <p>One-time setup. <a id="make" target="_blank" rel="noopener">Make a GitHub token</a>: under Repository access pick only <b>loteria-card</b>, then paste it here.</p>
-    <input id="token" type="password" autocomplete="off" aria-label="GitHub token" required>
-    <button>Save on this phone</button>
+    <p><small>Let your password manager save it, and your other devices can fill it in.</small></p>
+    <input name="username" value="loteria" autocomplete="username" aria-label="Name for your password manager" readonly>
+    <input id="token" name="password" type="password" autocomplete="current-password" aria-label="GitHub token" placeholder="GitHub token" required style="margin-top:12px">
+    <button>Save on this device</button>
   </form>
 
   <form id="ask" hidden>
@@ -52,7 +54,7 @@
     </form>
   </section>
   <button id="again" class="quiet" hidden>Start a new card</button>
-  <button id="forget" class="quiet" hidden><small>Forget the token on this phone</small></button>
+  <button id="forget" class="quiet" hidden><small>Forget the token on this device</small></button>
 </main>
 <script>
 const API = "https://api.github.com/repos/roldeee/loteria-card/issues";
