@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://api.github.com">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Lotería">
+<title>Nueva carta</title>
+<style>
+  @font-face { font-family: Jersey; src: url(Jersey10-Regular.ttf); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; padding: 20px; background: #a9d3e6; color: #1a0b2e; font: 28px/1.15 Jersey, monospace; }
+  main { max-width: 480px; margin: auto; padding: 20px; background: #fbf8ef; border: 5px solid #1a0b2e; }
+  .flags { height: 18px; margin: -20px -20px 18px; background: repeating-linear-gradient(90deg, #ff3f8e 0 25%, #ffb52e 0 50%, #20c9b5 0 75%, #a65bff 0 100%); border-bottom: 5px solid #1a0b2e; }
+  h1 { margin: 0 0 12px; font-size: 48px; font-weight: 400; line-height: 1; }
+  p { margin: 0 0 14px; }
+  textarea, input { width: 100%; padding: 10px; border: 4px solid #1a0b2e; border-radius: 0; background: #fff; color: inherit; font: inherit; }
+  button { width: 100%; margin-top: 12px; padding: 12px; border: 4px solid #1a0b2e; background: #8be08f; color: inherit; font: inherit; cursor: pointer; }
+  button.other { background: #ffd75e; } button.quiet { background: #fbf8ef; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: 4px solid #a65bff; outline-offset: 2px; }
+  img { display: block; width: 100%; margin-bottom: 14px; image-rendering: pixelated; }
+  a { color: #7a3fd1; }
+  small { font-size: 22px; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <div class="flags"></div>
+  <h1>Nueva carta</h1>
+
+  <form id="setup" hidden>
+    <p>One-time setup. <a id="make" target="_blank" rel="noopener">Make a GitHub token</a>: under Repository access pick only <b>loteria-card</b>, then paste it here.</p>
+    <input id="token" type="password" autocomplete="off" aria-label="GitHub token" required>
+    <button>Save on this phone</button>
+  </form>
+
+  <form id="ask" hidden>
+    <p><label for="idea">Describe your card</label></p>
+    <textarea id="idea" rows="4" maxlength="400" required placeholder="La Tía, with curlers and a cafecito"></textarea>
+    <button>Make it</button>
+  </form>
+
+  <p id="status" role="status" hidden></p>
+
+  <section id="result" hidden>
+    <img id="picture" alt="">
+    <button id="add">Add to the lotería</button>
+    <form id="change">
+      <p style="margin-top:18px"><label for="wish">Or change something</label></p>
+      <input id="wish" maxlength="300" required placeholder="bigger eyes">
+      <button class="other">Change it</button>
+    </form>
+  </section>
+  <button id="again" class="quiet" hidden>Start a new card</button>
+  <button id="forget" class="quiet" hidden><small>Forget the token on this phone</small></button>
+</main>
+<script>
+const API = "https://api.github.com/repos/roldeee/loteria-card/issues";
+const $ = id => document.getElementById(id);
+const show = (...ids) => ["setup", "ask", "status", "result", "again", "forget"].forEach(id => $(id).hidden = !ids.includes(id));
+let issue = localStorage.issue, seen = 0, card = "";
+$("make").href = "https://github.com/settings/personal-access-tokens/new?name=loteria&description=Asks+for+new+loteria+cards&expires_in=366&issues=write";
+
+async function github(path, body) {
+  const reply = await fetch(API + path, {
+    method: body ? "POST" : "GET", cache: "no-store", body: body && JSON.stringify(body),
+    headers: { Authorization: "Bearer " + localStorage.token, Accept: "application/vnd.github+json" },
+  });
+  if (reply.status == 401 || reply.status == 403 || reply.status == 404) throw Error("GitHub didn't accept the token. Forget it below and make a new one.");
+  if (!reply.ok) throw Error("GitHub had a problem (" + reply.status + "). Try again.");
+  return reply.json();
+}
+
+function start() {
+  delete localStorage.issue;
+  issue = null;
+  $("idea").value = $("wish").value = "";
+  if (localStorage.token) show("ask", "forget"); else show("setup");
+}
+
+function say(text) { $("status").textContent = text; }
+
+// Waits for the answer to the last message, then shows it.
+async function wait(text) {
+  show("status");
+  say(text);
+  const mine = issue;
+  for (let tries = 0; tries < 120 && mine == issue; tries++) {
+    await new Promise(done => setTimeout(done, 5000));
+    const comments = await github("/" + issue + "/comments?per_page=100").catch(() => null); // a dropped signal is fine
+    const answers = (comments || []).filter(c => c.user.login == "github-actions[bot]");
+    if (answers.length > seen) { seen = answers.length; return answer(answers); }
+  }
+  show("status", "result", "again");
+  say("This is taking too long. Check the Actions tab on GitHub.");
+}
+
+function answer(answers) {
+  const last = answers.at(-1).body;
+  const drawn = answers.filter(a => a.body.includes("<!--png ")).at(-1)?.body;
+  if (drawn) {
+    $("picture").src = "data:image/png;base64," + drawn.match(/<!--png (\S+)-->/)[1];
+    $("picture").alt = card = drawn.split("\n")[0];
+  }
+  if (last.startsWith("ADDED")) {
+    show("status", "again");
+    say("¡Órale! It's on its way. The lotería picks it up within about 10 minutes when it's on Wi-Fi.");
+    delete localStorage.issue;
+  } else if (last.startsWith("FAILED")) {
+    show("status", "again", ...(drawn ? ["result"] : []));
+    say("That didn't work. Try again, or word it differently.");
+  } else {
+    show("status", "result", "again");
+    say(card);
+  }
+}
+
+async function send(work, text) {
+  try { await work(); await wait(text); }
+  catch (error) { show("status", "again", "forget"); say(error.message); }
+}
+
+$("setup").onsubmit = e => { e.preventDefault(); localStorage.token = $("token").value.trim(); $("token").value = ""; start(); };
+$("ask").onsubmit = e => {
+  e.preventDefault();
+  const idea = $("idea").value.trim();
+  send(async () => {
+    seen = 0;
+    issue = localStorage.issue = (await github("", { title: "Card: " + idea.slice(0, 60), body: idea })).number;
+  }, "Drawing your card. This takes a minute or two.");
+};
+$("change").onsubmit = e => {
+  e.preventDefault();
+  const wish = $("wish").value.trim();
+  $("wish").value = "";
+  send(() => github("/" + issue + "/comments", { body: wish }), "Changing it. This takes a minute or two.");
+};
+$("add").onclick = () => send(() => github("/" + issue + "/comments", { body: "add" }), "Adding it. This takes about a minute.");
+$("again").onclick = start;
+$("forget").onclick = () => { delete localStorage.token; start(); };
+
+if (issue && localStorage.token) wait("Looking for your card."); else start(); // picks up where it left off
+</script>
+</html>
