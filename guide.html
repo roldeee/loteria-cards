@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'">
+<meta name="robots" content="noindex">
+<title>Lotería guide</title>
+<style>
+  @font-face { font-family: Jersey; src: url(Jersey10-Regular.ttf); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; padding: 16px; background: #a9d3e6; color: #1a0b2e; font: 18px/1.5 system-ui, sans-serif; }
+  main { max-width: 520px; margin: auto; padding: 20px; background: #fbf8ef; border: 5px solid #1a0b2e; }
+  .flags { height: 18px; margin: -20px -20px 18px; background: repeating-linear-gradient(90deg, #ff3f8e 0 25%, #ffb52e 0 50%, #20c9b5 0 75%, #a65bff 0 100%); border-bottom: 5px solid #1a0b2e; }
+  h1, h2, dt, nav, .name { font-family: Jersey, monospace; font-weight: 400; line-height: 1.1; }
+  h1 { margin: 0 0 8px; font-size: 48px; }
+  h2 { margin: 40px 0 10px; padding-top: 16px; border-top: 4px solid #1a0b2e; font-size: 36px; }
+  p { margin: 0 0 14px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; font-size: 24px; }
+  nav a { padding: 8px 12px; border: 3px solid #1a0b2e; background: #ffd75e; color: inherit; text-decoration: none; }
+  nav a:focus-visible { outline: 4px solid #a65bff; outline-offset: 2px; }
+  img { display: block; width: 100%; max-width: 240px; height: auto; margin: 0 auto 16px; border: 4px solid #1a0b2e; image-rendering: pixelated; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  dl { margin: 0 0 14px; }
+  dt { font-size: 26px; }
+  dd { margin: 0 0 12px; }
+  .name { padding: 0 6px; background: #ffd75e; font-size: 1.2em; white-space: nowrap; }
+  .tip { padding: 12px 14px; border: 3px solid #1a0b2e; background: #ffd9e6; }
+  ol { margin: 0 0 14px; padding-left: 24px; }
+  li { margin-bottom: 6px; }
+</style>
+<main>
+  <div class="flags"></div>
+  <h1>Your lotería</h1>
+  <p>An emotional support lotería card. Pick a card, flip it over, and read the message on the back.</p>
+
+  <nav aria-label="Sections">
+    <a href="#start">Start</a><a href="#menu">Menu</a><a href="#game">Game</a><a href="#new">New cards</a><a href="#wifi">Wi-Fi</a><a href="#settings">Settings</a><a href="#help">Help</a>
+  </nav>
+
+  <h2 id="start">Start here</h2>
+  <img src="guide/tabla.png" width="320" height="480" alt="The opening screen: sixteen small lotería cards">
+  <p>Plug it in and a tabla of 16 cards appears. They're different every time. <b>Tap the screen</b> to begin.</p>
+  <div class="pair">
+    <img src="guide/front.png" width="320" height="480" alt="The front of a card, El Gallo">
+    <img src="guide/back.png" width="320" height="480" alt="The back of the card, with its message">
+  </div>
+  <dl>
+    <dt>Tap</dt><dd>Flips the card over, and back again.</dd>
+    <dt>Swipe left</dt><dd>Next card.</dd>
+    <dt>Swipe right</dt><dd>Previous card.</dd>
+    <dt>Hold for half a second</dt><dd>Opens the menu.</dd>
+  </dl>
+  <p>The light on the back changes color to match each card.</p>
+
+  <h2 id="menu">The menu</h2>
+  <p>While you're looking at a card, <b>hold your finger on the screen</b> until this slides up.</p>
+  <img src="guide/menu.png" width="320" height="480" alt="The menu and its buttons">
+  <dl>
+    <dt>NUEVA CARTA</dt><dd>New card. Shows a code to scan so you can <a href="#new">make your own</a>.</dd>
+    <dt>BUSCAR CARTAS</dt><dd>Look for cards. Checks right away for new ones.</dd>
+    <dt>LAS CARTAS</dt><dd>All the cards. Drag to scroll, and tap a card to open it.</dd>
+    <dt>JUGAR</dt><dd>Play the <a href="#game">game</a>.</dd>
+    <dt>DEDICATORIA</dt><dd>The dedication.</dd>
+    <dt>BORRAR CARTA</dt><dd>Delete this card. Only shows on cards that were added later, never on the original 25.</dd>
+    <dt>AJUSTES</dt><dd><a href="#settings">Settings</a>.</dd>
+    <dt>CERRAR</dt><dd>Close the menu.</dd>
+  </dl>
+
+  <h2 id="game">The game</h2>
+  <img src="guide/game.png" width="320" height="480" alt="El Gallo Volador flying between two cactuses">
+  <p><b>El Gallo Volador.</b> Tap to flap, and fly between the cactuses. The gaps get smaller as you go.</p>
+  <ul>
+    <li>After a crash, <span class="name">OTRA VEZ</span> plays again and <span class="name">SALIR</span> leaves.</li>
+    <li>Beat the record and you can type your name, up to 8 letters. It stays saved even when unplugged.</li>
+  </ul>
+
+  <h2 id="new">New cards</h2>
+  <p>You can describe a card in your own words, and AI draws it and sends it here.</p>
+  <ol>
+    <li>Open the menu, tap <span class="name">NUEVA CARTA</span>, and scan the code with your phone.</li>
+    <li>Describe your card and tap <b>Make it</b>. The drawing takes a minute or two.</li>
+    <li>Change the name, the message or the drawing if you like.</li>
+    <li>Tap <b>Add to the lotería</b>.</li>
+  </ol>
+  <p>The card shows up by itself within about 10 minutes, with a rainbow light. To get it sooner, wait a minute and tap <span class="name">BUSCAR CARTAS</span>.</p>
+  <p>There's room for 17 extra cards. To free a spot, open one you added, hold for the menu, and tap <span class="name">BORRAR CARTA</span>.</p>
+  <p class="tip"><b>The code is private, like a password.</b> Only let people you trust scan it. If you see the Wi-Fi page instead of a code, card making isn't set up on this lotería. Everything else still works.</p>
+
+  <h2 id="wifi">Wi-Fi</h2>
+  <p>You only need Wi-Fi to get new cards. The cards, the messages and the game all work without it.</p>
+  <ol>
+    <li>Open the menu, then <span class="name">AJUSTES</span>, <span class="name">WI-FI</span> and <span class="name">ELEGIR RED</span> (choose a network).</li>
+    <li>Scan the code to join the lotería's own network. Its name and password are on the screen too.</li>
+    <li>A page opens on your phone. Pick your Wi-Fi, type its password, and tap <b>Connect</b>. If the page doesn't open, go to <b>192.168.4.1</b> in your browser.</li>
+    <li>The lotería says <b>¡Conectado!</b> when it's ready.</li>
+  </ol>
+  <p><span class="name">BORRAR DATOS</span> forgets the Wi-Fi password and the private code. The cards and the game record stay.</p>
+
+  <h2 id="settings">Settings</h2>
+  <img src="guide/settings.png" width="320" height="480" alt="The settings page">
+  <dl>
+    <dt>BRILLO</dt><dd>Brightness of the screen and the light. Tap − or +.</dd>
+    <dt>CARTA DIARIA</dt><dd>Card of the day. When the box is filled in, a new card appears every 24 hours while it's plugged in.</dd>
+    <dt>BARAJAR</dt><dd>Shuffle the cards.</dd>
+    <dt>WI-FI</dt><dd>Set up or erase the <a href="#wifi">Wi-Fi</a>.</dd>
+    <dt>GUÍA</dt><dd>Shows a code that opens this guide.</dd>
+    <dt>VOLVER</dt><dd>Back to the menu.</dd>
+  </dl>
+
+  <h2 id="help">If something isn't working</h2>
+  <dl>
+    <dt>The menu won't open</dt><dd>Tap past the opening tabla first. Then hold one finger still on a card.</dd>
+    <dt>My Wi-Fi isn't in the list</dt><dd>It only works with 2.4 GHz networks. Hidden networks can be typed in.</dd>
+    <dt>It won't connect</dt><dd>Check the password. Guest networks with a sign-in page, like at a hotel, don't work.</dd>
+    <dt>A new card hasn't arrived</dt><dd>Close the menu or the game, since cards wait until you're done. Then try <span class="name">BUSCAR CARTAS</span>.</dd>
+    <dt>It says "Todo al día"</dt><dd>That means "all caught up": there are no new cards yet.</dd>
+    <dt>It's stuck</dt><dd>Unplug it and plug it back in. Your cards, settings and record are saved.</dd>
+  </dl>
+</main>
+</html>
